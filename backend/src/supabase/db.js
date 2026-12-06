@@ -3,46 +3,7 @@ import { ensureSeeded, DEFAULT_RUNTIME_SETTINGS } from "./seed.js";
 export async function loadDb(sb) {
   await ensureSeeded(sb);
 
-  const [
-    settingsRes,
-    schoolsRes,
-    usersRes,
-    classesRes,
-    studentsRes,
-    staffRes,
-    libRes,
-    compsRes,
-    compEntriesRes,
-    nlRes,
-    nlCommentsRes,
-    warRes,
-    warMembersRes,
-    warTasksRes,
-    warLogsRes,
-    warMsgsRes,
-    assignmentsRes,
-    subsRes,
-    kitsRes,
-    teamsRes,
-    sessionsRes,
-    attRes,
-    recsRes,
-    recNotesRes,
-    threadsRes,
-    msgsRes,
-    modRes,
-    lesRes,
-    badgesRes,
-    consentsRes,
-    dataReqRes,
-    tasksRes,
-    ticketsRes,
-    notesRes,
-    auditRes,
-    calRes,
-    blocksRes,
-    pipeRes
-  ] = await Promise.all([
+  const results = await Promise.all([
     sb.from("lms_settings").select("value").eq("key", "runtime").maybeSingle(),
     sb.from("lms_schools").select("*").order("id"),
     sb.from("lms_users").select("*").order("id"),
@@ -82,6 +43,52 @@ export async function loadDb(sb) {
     sb.from("lms_content_blocks").select("*").order("id"),
     sb.from("lms_content_pipeline").select("*").order("id")
   ]);
+
+  const firstErr = results.find((r) => r && r.error)?.error;
+  if (firstErr) {
+    throw new Error(`Supabase loadDb error (${firstErr.code || "ERR"}): ${firstErr.message}`);
+  }
+
+  const [
+    settingsRes,
+    schoolsRes,
+    usersRes,
+    classesRes,
+    studentsRes,
+    staffRes,
+    libRes,
+    compsRes,
+    compEntriesRes,
+    nlRes,
+    nlCommentsRes,
+    warRes,
+    warMembersRes,
+    warTasksRes,
+    warLogsRes,
+    warMsgsRes,
+    assignmentsRes,
+    subsRes,
+    kitsRes,
+    teamsRes,
+    sessionsRes,
+    attRes,
+    recsRes,
+    recNotesRes,
+    threadsRes,
+    msgsRes,
+    modRes,
+    lesRes,
+    badgesRes,
+    consentsRes,
+    dataReqRes,
+    tasksRes,
+    ticketsRes,
+    notesRes,
+    auditRes,
+    calRes,
+    blocksRes,
+    pipeRes
+  ] = results;
 
   const rt = { ...DEFAULT_RUNTIME_SETTINGS, ...(settingsRes.data?.value || {}) };
   const primarySchool = (schoolsRes.data || [])[0];
@@ -852,7 +859,11 @@ export async function saveDb(sb, db, targets = {}) {
     }
   }
 
-  await Promise.all(ops);
+  const saveResults = await Promise.all(ops);
+  const saveErr = saveResults.find((r) => r && r.error)?.error;
+  if (saveErr) {
+    throw new Error(`Supabase saveDb error (${saveErr.code || "ERR"}): ${saveErr.message}`);
+  }
   db._saveSettings = false;
 }
 
