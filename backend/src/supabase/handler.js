@@ -210,8 +210,8 @@ export async function handleApiRequest(req, sbOverride = null) {
     if (p === "/health" && method === "GET") {
       return json({ ok: true, service: "robogenesis-lms-render", database: "supabase-postgres", storage: "supabase-storage" });
     }
-    const sbUrl = process.env.SUPABASE_URL || "";
-    const sbServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+    const sbUrl = (process.env.SUPABASE_URL || "").trim().replace(/^["']|["']$/g, "");
+    const sbServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim().replace(/^["']|["']$/g, "");
     if (!sbOverride && (!sbUrl || !sbServiceKey)) {
       return err("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be configured.", 500);
     }
