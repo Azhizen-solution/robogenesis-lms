@@ -1,4 +1,4 @@
-https://claude.ai/artifact/3wpJfmQi8qqqdNuJvx4T4qloyservices:
+services:
   - type: web
     name: robogenesis-lms-api
     runtime: node
