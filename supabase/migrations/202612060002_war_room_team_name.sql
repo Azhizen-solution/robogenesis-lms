@@ -1,0 +1,1 @@
+ALTER TABLE public.lms_war_rooms ADD COLUMN IF NOT EXISTS team_name TEXT NOT NULL DEFAULT '';

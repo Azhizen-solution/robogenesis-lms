@@ -1,0 +1,11 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "rm -f frontend/package-lock.json && npm --prefix frontend install --no-audit --no-fund && npm --prefix frontend run build"
+  publish = "frontend/dist"
+  environment = { NODE_VERSION = "22" }
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

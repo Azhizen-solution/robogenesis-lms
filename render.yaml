@@ -1,0 +1,20 @@
+https://claude.ai/artifact/3wpJfmQi8qqqdNuJvx4T4qloyservices:
+  - type: web
+    name: robogenesis-lms-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm --prefix backend install
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: https://robogenesis-lms-azhizen.netlify.app
